@@ -1,6 +1,6 @@
 # dsh-resend: release design and safety contract
 
-This release is based on the verified DSH 0.2.0-rc.2 desktop and V4 session contracts. It is not a general-purpose log editor. See [the user guide](<README.md>) for behavior and explicit role/attachment limitations.
+This release targets DSH Desktop 0.2.2-rc.5 and the V4 Session contract. See [the user guide](<README.md>) for behavior and role and attachment limitations.
 
 ## Host protocol
 
@@ -10,7 +10,7 @@ Regeneration finds a real user input (`user/message` with `source.kind === 'user
 
 Before writing, the implementation resolves the **actual host** session module, converts filesystem paths to file URLs, requires V4, adopts and disk-codec-validates the prospective audit/carrier events, folds the prospective history, and obtains official token-meter prices. Failure to load or validate any of these facts rejects the operation rather than skipping the gate.
 
-A log-only `compaction/prune` audit is followed immediately by a model-sourced `user/message` replacement with `{op:'replace', startSeq, endSeq}` and `[auditSeq, ...shadowedSeqs]` provenance. Both appends are synchronous. The interval/next seq is rechecked after asynchronous work such as waiting for a cancelled agent. Session-local mutual exclusion prevents concurrent writes. Storage/follow-up failures report partial completion rather than pretending the old context is untouched.
+A log-only `compaction/prune` audit is followed immediately by a model-sourced `user/message` replacement with `{op:'replace', startSeq, endSeq}` and `[auditSeq, ...shadowedSeqs]` provenance. A single Session append batch commits both events before publishing them. The interval and next seq are rechecked after asynchronous work such as waiting for a cancelled agent. Session-local mutual exclusion prevents concurrent writes. Regeneration waits for a successful persistence checkpoint before sending the new prompt.
 
 ### Reply editing is not assistant-message forgery
 
@@ -39,8 +39,8 @@ Client teardown removes only imperatively created, retained DOM objects. It must
 - Runtime peers are supplied by Harness and declared optional only to prevent package-manager duplication. The exact DSH version still participates in Harness compatibility checks.
 - The published tarball contains the ready-to-run client/host code. The separate source release contains fixture-based tests and test runners.
 - An installed source link, rewritten file, and active module cache are different facts. Never refresh/restart a working desktop to guess whether a change activated. Upgrade at an idle point and verify the active version.
-- Tests establish specific code paths and contracts, not native end-to-end behavior on untested operating systems. Native Desktop verification has been performed only on Windows 0.2.0-rc.2.
+- On Windows Desktop 0.2.2-rc.5 the plugin has loaded and found user and assistant action rows. The detached tests verify the host operations and persistence contract. Desktop button clicks remain unverified.
 
-## Regression groups
+## Regression checks
 
-The source-release runner separates dependency-free unit checks, client DOM integration with jsdom, and real-runtime integration with `DSH_TEST_RUNTIME_ROOT`. Detached Session replay exercises V4 shape, exact span, role/provenance, repeated editing, tool protocol, concurrency, and failure boundaries. Actual Cordis and WebServer registration exercise repeated activation/disposal, duplicate refusal, and stale-disposer identity protection. No test needs private conversation data.
+Run the package checks with `node scripts/check-package.mjs`. The source checkout also includes `scripts/test-host.mjs` for the target DSH runtime. Its synthetic session exercises V4 validation, editing and regeneration, stale targets, persistence failures, and route authorization and teardown.

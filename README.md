@@ -4,7 +4,7 @@
 
 Regenerate and edit messages in **DeepSeek Harness Desktop**. Adds actions after the native branch button, uses the host's validated V4 context-replacement protocol, and hides replaced rounds in chat without deleting the event history.
 
-**Release:** 0.2.0 · **Verified host:** DSH 0.2.0-rc.2 on Windows · **Runtime:** Node 24+ · **License:** MIT
+**Release:** 0.2.1 · **Target:** DSH Desktop 0.2.2-rc.5 on Windows · **Runtime:** Node 24.9+ · **License:** MIT
 
 This is an independent community plugin, not an official DeepSeek release. Native macOS/Linux UI and other Harness versions have not been verified. Exact optional DSH peers declare the tested contract without installing another copy of the host.
 
@@ -30,12 +30,12 @@ This is an independent community plugin, not an official DeepSeek release. Nativ
 
 ## Install the release archive
 
-Wait until all tasks are idle. Open the **existing Desktop app → Plugins → Add plugin**, and provide the absolute path to `dsh-resend-0.2.0.tgz`. If your manager cannot resolve a local tarball, use the unpacked package directory or the bundled Desktop CLI below. Keep the local archive at a durable path: a profile may retain its file dependency.
+Wait until all tasks are idle. Download `dsh-resend-0.2.1.tgz` from the [v0.2.1 release](https://github.com/lc69282940/dsh-resend-0.2.0/releases/tag/v0.2.1). In the Desktop app, open **Plugins → Add plugin** and select the archive using its absolute path. You can also install the unpacked `package` directory or use the bundled Desktop CLI below. Keep the archive or directory at a stable path because the profile may link to it.
 
 From a terminal, use the **Desktop installation's own `dsh` command**, made available through the native application menu's command management:
 
 ```powershell
-dsh plugin --profile desktop add "<absolute-path-to-dsh-resend-0.2.0.tgz>"
+dsh plugin --profile desktop add "<absolute-path-to-dsh-resend-0.2.1.tgz>"
 ```
 
 Do not substitute an unrelated npm-installed `dsh` command: the desktop profile is owned by Electron and the generic CLI can reject desktop management. A successful supported install adds both the dependency and the bundle entry; merely copying files or adding a bundle name is insufficient. Verify that the plugin is enabled and that both message action rows appear.
@@ -66,19 +66,13 @@ If the **Trajectory** tab is missing, first check **Settings → General → Sho
 
 ## Development and release checks
 
-The archive contains ready-to-run host JavaScript and the classic-script client; no compiler is needed. Full tests are in the source release, not the runtime archive.
+Run the package and detached-session checks from this directory with the Desktop installation's runtimes.
 
 ```powershell
-pnpm install --ignore-scripts
-pnpm check
-pnpm test
-pnpm test:client
-$env:DSH_TEST_RUNTIME_ROOT = '<verified-readable-DSH-runtime-directory>'
-pnpm test:runtime
-pnpm test:all
-pnpm pack --pack-destination ../../dist
+node scripts/check-package.mjs
+# Run scripts/test-host.mjs with Desktop Electron in Node mode and DSH_INSTALL_DIR set to the bundled CLI package.
 ```
 
-The runtime path must point at a readable DSH root containing its `node_modules`, not an ASAR virtual directory. If using an extracted mirror, compare relevant files with the current archive first. Runtime tests use detached sessions and isolated diagnostics; they never search or rewrite your real session store.
+The host test uses synthetic sessions and an isolated loopback server.
 
 The public release removes development-only route takeover and on-disk session-repair utilities. It keeps explicit `ctx.effect` route ownership, exact surface-span validation, runtime fail-closed checks, concurrency protection, and bounded waits. See [design notes](<DESIGN.md>) for the safety boundaries.

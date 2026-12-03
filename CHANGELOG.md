@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-03
+
+- Target DeepSeek Harness Desktop 0.2.2-rc.5 and read the current Chat event envelope.
+- Revalidate the exact message identity after asynchronous inspection.
+- Render edited replies through the Chat Markdown factory with a plain-text fallback and copy the exact edited text.
+- Admit plugin requests through the Host Connection before reading or mutating a session.
+- Commit the V4 audit and replacement together as one Session append batch.
+
 ## 0.2.0 — 2026-10-01
 
 First distributable release of the repaired message-action plugin.

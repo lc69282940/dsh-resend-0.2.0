@@ -4,7 +4,7 @@
 
 为 **DeepSeek Harness 桌面端**增加「重新生成」「编辑」按钮。使用宿主真实 V4 替换协议修改上下文，聊天隐藏旧轮，轨迹和磁盘日志保留原始记录。
 
-**版本 0.2.0；已验证 Windows 桌面 DSH 0.2.0-rc.2；Node 24+；MIT 许可。** 这是社区插件，并非 DeepSeek 官方版本。其他 Harness 版本及 macOS/Linux 原生界面未完成实机验证，因此声明精确的可选 DSH peer 兼容范围，不自动安装另一套宿主。
+**版本 0.2.1，适配 Windows 桌面 DSH 0.2.2-rc.5，要求 Node 24.9+，MIT 许可。** 插件声明精确的 `engines.dsh` 版本，由桌面端提供运行时。
 
 ## 功能与限制
 
@@ -28,12 +28,12 @@
 
 ## 安装发布包
 
-先等所有任务结束。在**现有桌面应用 → 插件 → 添加插件**中输入 `dsh-resend-0.2.0.tgz` 的完整本地路径。如果管理器不接受本地压缩包，使用解包后的 package 目录，或用下面的桌面内置命令。将安装包保存在稳定位置，不要安装后立即删除：profile 可能仍引用该本地文件。
+先等任务结束。从 [v0.2.1 发布页](https://github.com/lc69282940/dsh-resend-0.2.0/releases/tag/v0.2.1) 下载 `dsh-resend-0.2.1.tgz`，在桌面端的 **插件 → 添加插件** 中输入压缩包的完整路径。也可使用解包后的 `package` 目录或下面的桌面内置命令。请把压缩包或目录保存在稳定位置，配置可能仍然引用它。
 
 通过应用菜单管理/启用 **Desktop 自带的 dsh 命令**后，可执行：
 
 ```powershell
-dsh plugin --profile desktop add "<dsh-resend-0.2.0.tgz 的完整路径>"
+dsh plugin --profile desktop add "<dsh-resend-0.2.1.tgz 的完整路径>"
 ```
 
 不要改用另装的 npm 版 `dsh` 管理桌面 profile，它可能明确拒绝这一操作。正常安装会同时更新依赖及 bundles；仅复制文件或只写 bundles 包名不算安装成功。之后确认插件已启用、用户和助手两种工具条都有按钮。
@@ -64,17 +64,9 @@ dsh plugin --profile desktop remove dsh-resend
 
 ## 源码测试
 
-完整源码交付包含测试；运行安装包不包含开发测试。
+在此目录用桌面端附带的 Node 运行包检查。将 DSH_INSTALL_DIR 指向桌面端内置的 CLI 包，再使用 Electron 的 Node 模式执行宿主测试。宿主测试使用合成会话和隔离的本地服务。
 
 ```powershell
-pnpm install --ignore-scripts
-pnpm check
-pnpm test
-pnpm test:client
-$env:DSH_TEST_RUNTIME_ROOT = '<已核对的可读 DSH runtime 根目录>'
-pnpm test:runtime
-pnpm test:all
-pnpm pack --pack-destination ../../dist
+node scripts/check-package.mjs
+# 以 Electron Node 模式运行 scripts/test-host.mjs
 ```
-
-runtime 根目录下需有宿主 node_modules；不能把 ASAR 虚拟路径交给普通 Node 当目录读取。若使用提取镜像，应先与当前归档对应成员逐字节比对。回归使用合成事件、detached Session 与隔离日志，不遍历或修改真实用户会话。

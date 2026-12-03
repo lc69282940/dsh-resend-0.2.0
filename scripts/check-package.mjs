@@ -13,14 +13,15 @@ assert(['dsh-resend', 'dsh-desktop-context'].includes(pkg.name), 'unexpected pac
 assert(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pkg.version), 'invalid version')
 assert.notEqual(pkg.private, true, 'private package cannot be published')
 assert.equal(pkg.license, 'MIT')
-assert.equal(pkg.engines.node, '>=24.0.0')
+assert.equal(pkg.engines.node, '>=24.9.0')
+assert.equal(pkg.engines.dsh, '0.2.2-rc.5')
 assert.equal(pkg.publishConfig.access, 'public')
 assert(pkg.keywords.includes('dsh-plugin'))
 assert.equal(Object.keys(pkg.dependencies ?? {}).length, 0, 'runtime dependencies must be deliberately reviewed')
 assert(Array.isArray(pkg.files) && !pkg.files.includes('*') && !pkg.files.includes('lib'), 'use a narrow publish allowlist')
 for (const [name, range] of Object.entries(pkg.peerDependencies ?? {})) {
   assert.equal(pkg.peerDependenciesMeta[name]?.optional, true, 'host peers must not install a second runtime')
-  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(range, '0.2.0-rc.2', 'only the verified DSH release may be declared compatible')
+  if (name.startsWith('@deepseek-ai/dsh-')) assert.equal(range, pkg.engines.dsh, 'DSH peers must match the supported DSH release')
 }
 for (const file of ['LICENSE', 'NOTICE', 'README.md', 'README.zh.md', 'CHANGELOG.md', 'cordis.patch.yml', pkg.icon]) {
   assert(fs.statSync(path.join(root, file)).isFile(), `missing release resource: ${file}`)
@@ -52,7 +53,7 @@ for (const file of runtimeFiles) {
     const sandbox = { window: { __ModuleLoader__: { load({ id, factory }) { assert.equal(id, pkg.name); face = factory(() => ({})) } } } }
     vm.runInNewContext(text, sandbox)
     assert.equal(typeof face?.apply, 'function')
-    assert.deepEqual(Array.from(face.inject), [])
+    assert.deepEqual(Array.from(face.inject), ['slots'])
   } else {
     const result = spawnSync(process.execPath, ['--check', filename], { stdio: 'inherit' })
     assert.equal(result.status, 0, `syntax error: ${file}`)
@@ -61,7 +62,9 @@ for (const file of runtimeFiles) {
 if (pkg.name === 'dsh-resend') {
   assert.equal(pkg.exports['./client'], './lib/client.js')
   assert.equal(pkg.dsh.client.platform, 'web')
-  assert.equal(pkg.dsh.client.inject, undefined)
+  assert.deepEqual(pkg.dsh.client.inject, [
+    '@deepseek-ai/dsh-client-ui-conversation', '@deepseek-ai/dsh-client-ui-session', '@deepseek-ai/dsh-client-ui-chat',
+  ])
 } else {
   assert.equal(pkg.exports['./client'], undefined)
   assert.equal(pkg.dsh.client, undefined)
